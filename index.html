@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Travel Edit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">T</div>
+          <div>
+            <div class="brand-title">Travel Edit</div>
+            <div class="brand-subtitle">Find flights, cars, stays, and deals</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" data-open-chat>Ask assistant</button>
+          <button class="primary-button" id="quick-book">Start booking</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">The Travel Edit: Deals & inspiration</p>
+            <h1>Plan the trip, compare the options, and book with confidence.</h1>
+            <p class="hero-text">
+              Search flights, cars, stays, and packages from one polished dashboard. The assistant can help
+              you shape a trip in natural language.
+            </p>
+            <div class="hero-actions">
+              <button class="primary-button" data-tab-target="flights">Browse flights</button>
+              <button class="secondary-button" data-tab-target="cars">Explore cars</button>
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="hero-card-label">Today’s deal</div>
+            <div class="hero-card-title">Save up to 40% on select trips</div>
+            <p>Flexible dates, refundable stays, and bundle savings across flights and cars.</p>
+          </div>
+        </section>
+
+        <section class="search-panel">
+          <nav class="product-tabs" role="tablist" aria-label="Travel products">
+            <button class="tab active" data-product="stays" role="tab">Stays</button>
+            <button class="tab" data-product="flights" role="tab">Flights</button>
+            <button class="tab" data-product="cars" role="tab">Cars</button>
+            <button class="tab" data-product="packages" role="tab">Packages</button>
+            <button class="tab" data-product="things" role="tab">Things to do</button>
+            <button class="tab" data-product="cruises" role="tab">Cruises</button>
+          </nav>
+
+          <div class="booking-card">
+            <div class="search-mode-row">
+              <button class="mode active" data-trip="roundtrip">Roundtrip</button>
+              <button class="mode" data-trip="oneway">One-way</button>
+              <button class="mode" data-trip="multicity">Multi-city</button>
+              <select id="cabin">
+                <option>Economy</option>
+                <option>Premium economy</option>
+                <option>Business</option>
+                <option>First class</option>
+              </select>
+            </div>
+
+            <div class="field-grid" id="booking-fields">
+              <label class="field">
+                <span>Leaving from</span>
+                <input id="from" placeholder="Austin, TX (AUS)" />
+              </label>
+              <button class="swap-button" id="swap" aria-label="Swap origin and destination">⇄</button>
+              <label class="field">
+                <span>Going to</span>
+                <input id="to" placeholder="Where to?" />
+              </label>
+              <label class="field">
+                <span>Dates</span>
+                <input id="dates" type="text" value="Jul 16 - Jul 23" />
+              </label>
+              <label class="field">
+                <span>Travelers</span>
+                <input id="travelers" type="text" value="1 traveler" />
+              </label>
+              <button class="search-button" id="search">Search</button>
+            </div>
+
+            <label class="bundle-row">
+              <input type="checkbox" id="bundle" />
+              <span>Add a stay to bundle & save</span>
+            </label>
+
+            <div class="results" id="results" aria-live="polite">
+              <div class="results-header">
+                <h2>Suggested options</h2>
+                <p>Interactive sample results update based on your search.</p>
+              </div>
+              <div class="result-cards" id="result-cards"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <button class="chat-launcher" id="chat-launcher">Chat</button>
+
+    <aside class="chat-panel" id="chat-panel" aria-hidden="true">
+      <div class="chat-header">
+        <div>
+          <div class="chat-title">Travel assistant</div>
+          <div class="chat-subtitle">Ask for flights, cars, dates, budgets, or destinations</div>
+        </div>
+        <button class="chat-close" id="chat-close">×</button>
+      </div>
+      <div class="chat-log" id="chat-log"></div>
+      <form class="chat-form" id="chat-form">
+        <input id="chat-input" placeholder="Try: Find me a flight from Dallas to Miami in October" />
+        <button type="submit">Send</button>
+      </form>
+    </aside>
+
+    <template id="message-template">
+      <div class="message">
+        <div class="bubble"></div>
+      </div>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
