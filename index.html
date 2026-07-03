@@ -3,16 +3,159 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Travel Edit</title>
+    <title>Voyage</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div class="shell">
+      <div class="bg-orb bg-orb-a"></div>
+      <div class="bg-orb bg-orb-b"></div>
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">V</div>
+          <div>
+            <div class="brand-title">Voyage</div>
+            <div class="brand-subtitle">Find flights, cars, stays, and deals</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="open-chat">Ask assistant</button>
+          <button class="primary-button" id="start-booking">Start booking</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-image-panel">
+          <div class="hero-image-overlay"></div>
+          <div class="hero-image-copy">
+            <div class="hero-image-kicker">Travel beautifully</div>
+            <div class="hero-image-title">Dream routes, bold color, and effortless planning.</div>
+          </div>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow">Voyage: Deals & inspiration</p>
+          <h1>Plan the trip, compare the options, and book with confidence.</h1>
+          <p class="hero-text">Search flights, cars, stays, and packages from one polished dashboard.</p>
+          <div class="hero-actions">
+            <button class="primary-button" id="browse-flights">Browse flights</button>
+            <button class="secondary-button" id="explore-cars">Explore cars</button>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-card-label">Today’s deal</div>
+          <div class="hero-card-title">Save up to 40% on select trips</div>
+          <p>Flexible dates, refundable stays, and bundle savings across flights and cars.</p>
+        </div>
+      </section>
+
+      <section class="search-panel">
+        <nav class="product-tabs" id="product-tabs">
+          <button class="tab" data-product="Stays">Stays</button>
+          <button class="tab active" data-product="Flights">Flights</button>
+          <button class="tab" data-product="Cars">Cars</button>
+          <button class="tab" data-product="Packages">Packages</button>
+          <button class="tab" data-product="Things to do">Things to do</button>
+          <button class="tab" data-product="Cruises">Cruises</button>
+        </nav>
+
+        <div class="booking-card">
+          <div class="search-mode-row" id="trip-modes">
+            <button class="mode active" data-trip="Roundtrip">Roundtrip</button>
+            <button class="mode" data-trip="One-way">One-way</button>
+            <button class="mode" data-trip="Multi-city">Multi-city</button>
+            <select id="cabin">
+              <option>Economy</option>
+              <option>Premium economy</option>
+              <option>Business</option>
+              <option>First class</option>
+            </select>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Leaving from</span>
+              <select id="from">
+                <option value="Austin, TX (AUS)">Austin, TX (AUS)</option>
+                <option value="New York, NY (JFK)">New York, NY (JFK)</option>
+                <option value="Los Angeles, CA (LAX)">Los Angeles, CA (LAX)</option>
+                <option value="Chicago, IL (ORD)">Chicago, IL (ORD)</option>
+                <option value="Miami, FL (MIA)">Miami, FL (MIA)</option>
+                <option value="Seattle, WA (SEA)">Seattle, WA (SEA)</option>
+                <option value="Dallas, TX (DFW)">Dallas, TX (DFW)</option>
+              </select>
+            </label>
+            <button class="swap-button" id="swap">⇄</button>
+            <label class="field">
+              <span>Going to</span>
+              <select id="to">
+                <option value="">Where to?</option>
+                <option value="Paris, France (CDG)">Paris, France (CDG)</option>
+                <option value="Tokyo, Japan (HND)">Tokyo, Japan (HND)</option>
+                <option value="London, UK (LHR)">London, UK (LHR)</option>
+                <option value="Orlando, FL (MCO)">Orlando, FL (MCO)</option>
+                <option value="Las Vegas, NV (LAS)">Las Vegas, NV (LAS)</option>
+                <option value="Honolulu, HI (HNL)">Honolulu, HI (HNL)</option>
+                <option value="San Diego, CA (SAN)">San Diego, CA (SAN)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Dates</span>
+              <input id="dates" type="date" />
+            </label>
+            <label class="field">
+              <span>Travelers</span>
+              <select id="travelers">
+                <option value="1 traveler">1 traveler</option>
+                <option value="2 travelers">2 travelers</option>
+                <option value="3 travelers">3 travelers</option>
+                <option value="4 travelers">4 travelers</option>
+                <option value="5 travelers">5 travelers</option>
+              </select>
+            </label>
+            <button class="search-button" id="search">Search</button>
+          </div>
+
+          <label class="bundle-row">
+            <input type="checkbox" id="bundle" />
+            <span>Add a stay to bundle & save</span>
+          </label>
+
+          <div class="results">
+            <div class="results-header">
+              <div>
+                <h2>Suggested options</h2>
+                <p id="results-subtitle">Interactive results update based on your search.</p>
+              </div>
+            </div>
+            <div class="result-cards" id="result-cards"></div>
+          </div>
+        </div>
+      </section>
+
+      <button class="chat-launcher" id="chat-launcher">Chat</button>
+
+      <aside class="chat-panel" id="chat-panel" aria-hidden="true">
+        <div class="chat-header">
+          <div>
+            <div class="chat-title">Travel assistant</div>
+            <div class="chat-subtitle">Ask for flights, cars, dates, budgets, or destinations</div>
+          </div>
+          <button class="chat-close" id="chat-close">×</button>
+        </div>
+        <div class="chat-log" id="chat-log"></div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-input" placeholder="Try: Find me a flight from Dallas to Miami" />
+          <button type="submit">Send</button>
+        </form>
+      </aside>
+    </div>
+
+    <script src="./app.js"></script>
   </body>
 </html>

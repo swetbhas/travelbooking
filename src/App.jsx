@@ -29,20 +29,39 @@ function App() {
     setLoading(true);
     try {
       if (product === 'Flights') {
-        const params = new URLSearchParams({
-          origin: (from.match(/\(([^)]+)\)/)?.[1] || 'AUS').slice(0, 3),
-          destination: (to.match(/\(([^)]+)\)/)?.[1] || 'MIA').slice(0, 3),
-          departureDate: '2026-07-16',
-          returnDate: trip === 'Roundtrip' ? '2026-07-23' : '',
-          adults: '1',
-        });
-        const response = await fetch(`/api/flights?${params}`);
-        const data = await response.json();
-        setResults(data.results || []);
+        const originCode = (from.match(/\(([^)]+)\)/)?.[1] || 'AUS').slice(0, 3);
+        const destinationCode = (to.match(/\(([^)]+)\)/)?.[1] || 'MIA').slice(0, 3);
+        try {
+          const params = new URLSearchParams({
+            origin: originCode,
+            destination: destinationCode,
+            departureDate: '2026-07-16',
+            returnDate: trip === 'Roundtrip' ? '2026-07-23' : '',
+            adults: '1',
+          });
+          const response = await fetch(`/api/flights?${params}`);
+          const data = await response.json();
+          setResults(data.results || []);
+        } catch {
+          setResults([
+            { id: 'F1', airline: 'Northstar Air', price: 248, duration: '4h 12m', stops: 0 },
+            { id: 'F2', airline: 'Blue Horizon', price: 291, duration: '4h 45m', stops: 1 },
+            { id: 'F3', airline: 'Sunline', price: 319, duration: '3h 58m', stops: 0 },
+          ]);
+        }
       } else if (product === 'Cars') {
-        const response = await fetch(`/api/cars?city=${encodeURIComponent(to || from || 'Austin')}`);
-        const data = await response.json();
-        setResults(data.results || []);
+        try {
+          const response = await fetch(`/api/cars?city=${encodeURIComponent(to || from || 'Austin')}`);
+          const data = await response.json();
+          setResults(data.results || []);
+        } catch {
+          setResults([
+            { id: 'C1', name: 'Compact', vendor: 'DriveNow', price: 44, city: to || from || 'Austin' },
+            { id: 'C2', name: 'SUV', vendor: 'Roadwise', price: 68, city: to || from || 'Austin' },
+            { id: 'C3', name: 'Luxury', vendor: 'Premier Wheels', price: 122, city: to || from || 'Austin' },
+            { id: 'C4', name: 'Electric', vendor: 'Volt Rent', price: 76, city: to || from || 'Austin' },
+          ]);
+        }
       } else {
         setResults([
           { id: '1', name: `${product} starter`, price: 169, detail: searchSummary },

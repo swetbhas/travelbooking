@@ -1,31 +1,40 @@
 # Travel Booking Demo
 
-Individual traveler flight-price monitoring and booking assist. Northstar booking completed. Trip search: "Austin to Paris, 5 nights, starting July 30 to August 4, 1 adults, starting in the evening, budget $2,000".
-
-Open `index.html` in a browser to use the demo travel experience.
 This is now a React + Vite travel booking app.
 
 ## Run locally
 
-Install dependencies, then start the frontend and backend:
+Install dependencies, then start the app:
 
 ```bash
-pnpm install
+./scripts/install.sh
 ```
 
-Run the backend in one terminal:
+Run the app:
 
 ```bash
-pnpm start
+./scripts/run.sh
 ```
 
-Run the React UI in another terminal:
+If local server ports are blocked, open the page directly:
+
+```bash
+./scripts/open-file.sh
+```
+
+Or use:
 
 ```bash
 pnpm dev
 ```
 
-The React UI runs on Vite, and the backend runs on port `3001`.
+The app runs on Vite.
+
+If you prefer manual commands, make sure the bundled Node runtime is on your `PATH` first:
+
+```bash
+export PATH="/Users/sb/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin:$PATH"
+```
 
 It includes:
 
@@ -33,19 +42,6 @@ It includes:
 - Roundtrip, one-way, and multi-city controls
 - Working swap, search, and bundle interactions
 - A chat assistant that responds to travel prompts
-- Live flight search integration through Amadeus when credentials are available
-- Backend car inventory endpoint for a real request/response flow
-
-## API credentials
-
-For live flight data, set:
-
-```bash
-AMADEUS_CLIENT_ID=your_client_id
-AMADEUS_CLIENT_SECRET=your_client_secret
-```
-
-Without those credentials, the backend returns structured fallback flight offers so the app still works.
 
 ## GitHub Push
 
