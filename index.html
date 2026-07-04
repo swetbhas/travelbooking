@@ -28,6 +28,13 @@
           <button class="ghost-button" id="open-chat">Ask assistant</button>
           <button class="primary-button" id="start-booking">Start booking</button>
         </div>
+        <button class="login-chip topbar-login" type="button" aria-label="Logged in as John Doe, Gold">
+          <span class="login-avatar">J</span>
+          <span class="login-text">
+            <span class="login-name">John Doe</span>
+            <span class="login-subtitle">Gold</span>
+          </span>
+        </button>
       </header>
 
       <section class="hero">
@@ -54,7 +61,7 @@
         </div>
       </section>
 
-      <section class="search-panel">
+      <section class="search-panel" id="search-panel">
         <nav class="product-tabs" id="product-tabs">
           <button class="tab" data-product="Stays">Stays</button>
           <button class="tab active" data-product="Flights">Flights</button>
@@ -106,7 +113,10 @@
             </label>
             <label class="field">
               <span>Dates</span>
-              <input id="dates" type="date" />
+              <div class="date-range">
+                <input id="depart-date" type="date" />
+                <input id="return-date" type="date" />
+              </div>
             </label>
             <label class="field">
               <span>Travelers</span>
@@ -118,6 +128,36 @@
                 <option value="5 travelers">5 travelers</option>
               </select>
             </label>
+            <label class="field">
+              <span>Budget</span>
+              <input id="budget" placeholder="e.g. $2,000" />
+            </label>
+            <label class="field">
+              <span>Timing</span>
+              <select id="timing">
+                <option>Any time</option>
+                <option>Morning</option>
+                <option>Afternoon</option>
+                <option>Evening</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Stops</span>
+              <select id="stops">
+                <option>Any stops</option>
+                <option>Nonstop</option>
+                <option>1 stop</option>
+                <option>2 stops</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Baggage</span>
+              <select id="baggage">
+                <option>Carry-on only</option>
+                <option>1 checked bag</option>
+                <option>2 checked bags</option>
+              </select>
+            </label>
             <button class="search-button" id="search">Search</button>
           </div>
 
@@ -126,17 +166,180 @@
             <span>Add a stay to bundle & save</span>
           </label>
 
-          <div class="results">
-            <div class="results-header">
-              <div>
-                <h2>Suggested options</h2>
-                <p id="results-subtitle">Interactive results update based on your search.</p>
-              </div>
+          <div class="results" id="results-section" hidden>
+            <div class="results-layout">
+              <aside class="results-sidebar">
+                <div class="watch-card">
+                  <h3>Watch this flight.</h3>
+                  <p>We predict prices could move before takeoff. Keep an eye on the best price and jump when it drops.</p>
+                  <a class="watch-link" href="#">See price predictions</a>
+                  <div class="toggle-row">
+                    <span>Get notified when prices change</span>
+                    <div class="toggle" aria-hidden="true"></div>
+                  </div>
+                </div>
+                <div class="filter-card">
+                  <h3>Filter by</h3>
+                  <p>Stops, airlines, and price bands help narrow the list.</p>
+                </div>
+              </aside>
+
+              <main class="results-main">
+                <section class="results-page" id="results-page">
+                  <div class="results-header">
+                    <div>
+                      <h2 id="results-title">Departing flights</h2>
+                      <p id="results-subtitle">Interactive results update based on your search.</p>
+                    </div>
+                  </div>
+                  <div class="date-strip" id="date-strip"></div>
+                  <div class="result-cards" id="result-cards"></div>
+                  <div class="results-header return-header" id="return-header">
+                    <div>
+                      <h2>Returning flights</h2>
+                      <p>Choose the best option for your return trip.</p>
+                    </div>
+                  </div>
+                  <div class="date-strip return-date-strip" id="return-date-strip"></div>
+                  <div class="result-cards" id="return-result-cards"></div>
+                </section>
+
+                <section class="review-page" id="review-page" hidden>
+                  <div class="flow-banner">Review page</div>
+                  <h2 id="review-title">Review the best price request</h2>
+                  <p id="review-copy">We are sending an email to John so he can review the highlighted fare.</p>
+                  <div class="flow-actions" id="flow-actions">
+                    <button class="primary-button" type="button" id="flow-primary">Yes, send it</button>
+                    <button class="secondary-button" type="button" id="flow-secondary">No, go back</button>
+                  </div>
+                  <div class="flight-summary" id="flight-summary">
+                    <div class="flight-summary-title">Flight details</div>
+                    <div class="flight-summary-grid">
+                      <div><span>Passenger</span><strong id="review-passenger">John</strong></div>
+                      <div><span>Route</span><strong id="review-route">Boston to Paris</strong></div>
+                      <div><span>Flight</span><strong id="review-flight">Delta 284</strong></div>
+                      <div><span>Departure</span><strong id="review-departure">Thu, Jul 16 · 4:31pm</strong></div>
+                      <div><span>Return</span><strong id="review-return">Fri, Jul 23 · 11:05am</strong></div>
+                      <div><span>Total</span><strong id="review-total">$1,319</strong></div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="booking-page" id="booking-page" hidden>
+                  <div class="booking-confirm-popup">
+                  <div class="flow-banner" id="booking-banner">Payment page</div>
+                    <h2 id="booking-title">Confirm John’s booking</h2>
+                    <p id="booking-copy">Review the price details below, then complete payment to finish the trip.</p>
+                    <div class="booking-confirm-actions">
+                      <button class="primary-button booking-next-button" type="button" id="booking-yes">Yes</button>
+                      <button class="secondary-button booking-skip-button" type="button" id="booking-no">No</button>
+                    </div>
+                  </div>
+                  <div class="booking-payment-card" id="booking-payment-card">
+                    <div class="payment-panel-header">
+                      <div class="payment-panel-kicker">Payment details</div>
+                      <div class="payment-panel-title">Price details for John</div>
+                    </div>
+                    <div class="payment-summary-grid">
+                      <div class="payment-summary-item">
+                        <span>Traveler 1: Adult</span>
+                        <strong id="booking-total">$1,319</strong>
+                      </div>
+                      <div class="payment-summary-item">
+                        <span>Flight</span>
+                        <strong id="booking-flight">Delta 284</strong>
+                      </div>
+                      <div class="payment-summary-item">
+                        <span>Taxes, fees, and charges</span>
+                        <strong id="booking-fees">$3,070.83</strong>
+                      </div>
+                      <div class="payment-summary-item payment-summary-total">
+                        <span>Trip total</span>
+                        <strong id="booking-grand-total">$8,550.83</strong>
+                      </div>
+                    </div>
+                    <div class="payment-panel-note">Rates are shown in US dollars</div>
+                    <div class="payment-panel-note payment-panel-note-strong">You'll earn OneKeyCash on this flight and after booking you can save up to 30% when you add a hotel.</div>
+                    <div class="payment-form">
+                      <div class="payment-form-row payment-form-row-wide">
+                        <label>
+                          <span>Name on card</span>
+                          <input type="text" value="John" />
+                        </label>
+                      </div>
+                      <div class="payment-form-row payment-form-row-wide">
+                        <label>
+                          <span>Card number</span>
+                          <input type="text" placeholder="0000 0000 0000 0000" />
+                        </label>
+                      </div>
+                      <div class="payment-form-row">
+                        <label>
+                          <span>Expiration date</span>
+                          <input type="text" placeholder="MM/YY" />
+                        </label>
+                      </div>
+                      <div class="payment-form-row">
+                        <label>
+                          <span>Security code</span>
+                          <input type="text" placeholder="CVV" />
+                        </label>
+                      </div>
+                      <div class="payment-form-row payment-form-row-wide">
+                        <label>
+                          <span>Billing address</span>
+                          <input type="text" placeholder="Address" />
+                        </label>
+                      </div>
+                      <div class="payment-form-row payment-form-row-wide">
+                        <label>
+                          <span>City</span>
+                          <input type="text" placeholder="City" />
+                        </label>
+                      </div>
+                    </div>
+                    <div class="booking-payment-actions">
+                      <button class="primary-button booking-next-button" type="button" id="booking-submit">Submit</button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="completion-page" id="completion-page" hidden>
+                  <div class="flow-banner" id="completion-banner">Confirmation page</div>
+                  <h2 id="completion-title">Booking complete for John</h2>
+                  <p id="completion-copy">Your flight has been booked successfully.</p>
+                  <div class="booking-payment-card completion-card">
+                    <div class="price-details-title">Booking details</div>
+                    <div class="flight-summary-grid">
+                      <div><span>Passenger</span><strong id="completion-passenger">John</strong></div>
+                      <div><span>Route</span><strong id="completion-route">Austin, TX (AUS) to London, UK (LHR)</strong></div>
+                      <div><span>Flight</span><strong id="completion-flight">Delta 284</strong></div>
+                      <div><span>Departure</span><strong id="completion-departure">Jul 30, 2026 · 4:31pm</strong></div>
+                      <div><span>Return</span><strong id="completion-return">Aug 4, 2026 · 11:05am</strong></div>
+                      <div><span>Total</span><strong id="completion-total">$8,550.83</strong></div>
+                    </div>
+                    <div class="booking-payment-actions">
+                      <button class="primary-button booking-next-button" type="button" id="completion-back">Back to search</button>
+                    </div>
+                  </div>
+                </section>
+              </main>
             </div>
-            <div class="result-cards" id="result-cards"></div>
           </div>
         </div>
       </section>
+
+      <div class="modal-backdrop" id="confirm-modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div class="flow-banner">Confirm</div>
+          <h2 id="confirm-title">Send an email to John?</h2>
+          <p>We will send the highlighted best price details to John for review.</p>
+          <div class="flow-actions">
+            <button class="primary-button" type="button" id="confirm-yes">Yes</button>
+            <button class="secondary-button" type="button" id="confirm-no">No</button>
+          </div>
+        </div>
+      </div>
 
       <button class="chat-launcher" id="chat-launcher">Chat</button>
 
@@ -156,6 +359,7 @@
       </aside>
     </div>
 
+    <script src="./data/mockTravel.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>
