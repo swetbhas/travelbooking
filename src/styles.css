@@ -153,6 +153,12 @@ h1 {
   gap: 12px;
   align-items: end;
 }
+.preference-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field span, .bundle-row { font-size: 13px; font-weight: 600; color: var(--muted); }
 .field-input {
@@ -253,6 +259,30 @@ h1 {
   margin-bottom: 12px;
   font-weight: 800;
   font-size: 18px;
+}
+.card-name-field {
+  max-width: 520px;
+}
+.booking-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.booking-details-grid > div {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+.booking-details-grid span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.booking-details-grid strong {
+  line-height: 1.35;
 }
 .modal-backdrop {
   position: fixed;
@@ -426,6 +456,7 @@ h1 {
 
 @media (max-width: 980px) {
   .field-grid { grid-template-columns: 1fr 1fr; }
+  .preference-grid { grid-template-columns: 1fr 1fr; }
   .swap-button, .search-button { width: 100%; }
   .result-cards { grid-template-columns: 1fr; }
   .hero { flex-direction: column; }
@@ -445,9 +476,11 @@ h1 {
   .topbar { flex-direction: column; align-items: flex-start; }
   .topbar-actions { width: 100%; flex-wrap: wrap; margin-left: 0; justify-content: flex-start; }
   .field-grid { grid-template-columns: 1fr; }
+  .preference-grid { grid-template-columns: 1fr; }
   .date-strip { grid-template-columns: 1fr; }
   .results-header h2 { font-size: 30px; }
   .booking-card-results { padding-left: 12px; padding-right: 12px; }
   .flow-page h2, .modal-card h2 { font-size: 28px; }
   .modal-card, .flow-page { padding: 20px; }
+  .booking-details-grid { grid-template-columns: 1fr; }
 }

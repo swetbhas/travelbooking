@@ -10,12 +10,17 @@ function App() {
   const [dates, setDates] = useState('Jul 16 - Jul 23');
   const [travelers, setTravelers] = useState('1 traveler');
   const [cabin, setCabin] = useState('Economy');
+  const [budget, setBudget] = useState('');
+  const [timing, setTiming] = useState('');
+  const [stops, setStops] = useState('');
+  const [baggage, setBaggage] = useState('');
   const [bundle, setBundle] = useState(false);
   const [resultsView, setResultsView] = useState(false);
   const [flowStep, setFlowStep] = useState('browse');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [message, setMessage] = useState('');
+  const [nameOnCard, setNameOnCard] = useState('John Doe');
   const [chat, setChat] = useState([
     { role: 'assistant', text: 'Welcome. Try the tabs, swap origin and destination, then ask me anything in chat.' },
   ]);
@@ -41,7 +46,10 @@ function App() {
     loadResults();
   }, [product, trip]);
 
-  const searchSummary = useMemo(() => `${from || 'Your city'} → ${to || 'Any destination'} · ${dates} · ${travelers} · ${cabin}`, [from, to, dates, travelers, cabin]);
+  const searchSummary = useMemo(() => {
+    const details = [dates, travelers, cabin, budget, timing, stops, baggage].filter(Boolean).join(' · ');
+    return `${from || 'Your city'} → ${to || 'Any destination'} · ${details}`;
+  }, [from, to, dates, travelers, cabin, budget, timing, stops, baggage]);
 
   async function loadResults(nextFrom = from, nextTo = to) {
     setLoading(true);
@@ -102,41 +110,127 @@ function App() {
   }
 
   function normalizeCity(text) {
-    return text.trim().replace(/\s+/g, ' ');
+    return text
+      .trim()
+      .replace(/\s+/g, ' ')
+      .replace(/\b(on|for|with|under|around|about|budget|morning|afternoon|evening|night|nonstop|direct)$/i, '')
+      .trim();
+  }
+
+  function titleCaseCity(text) {
+    return normalizeCity(text).replace(/\b\w/g, (char) => char.toUpperCase());
+  }
+
+  function normalizeDateText(text) {
+    return text.trim().replace(/\s+/g, ' ').replace(/\b(\d{1,2})(st|nd|rd|th)\b/gi, '$1');
+  }
+
+  function parseDates(normalized) {
+    const month = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+    const monthDay = `${month}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*\\d{4})?`;
+    const numeric = '\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?';
+    const date = `(?:${monthDay}|${numeric})`;
+    const range = normalized.match(new RegExp(`\\b(?:from\\s+|between\\s+|depart(?:ing)?\\s+|leav(?:ing|e)\\s+|on\\s+)?(${date})\\s*(?:-|to|through|until|return(?:ing)?\\s+|back\\s+)\\s*(${date})`, 'i'));
+    if (range) return `${normalizeDateText(range[1])} - ${normalizeDateText(range[2])}`;
+
+    const depart = normalized.match(new RegExp(`\\b(?:depart(?:ing)?|leav(?:ing|e)|outbound|on)\\s+(${date})`, 'i'));
+    const returning = normalized.match(new RegExp(`\\b(?:return(?:ing)?|back)\\s+(${date})`, 'i'));
+    if (depart && returning) return `${normalizeDateText(depart[1])} - ${normalizeDateText(returning[1])}`;
+    if (depart) return normalizeDateText(depart[1]);
+    return '';
+  }
+
+  function parseTravelers(normalized) {
+    const travelerMatch = normalized.match(/\b(\d+)\s*(?:adult|adults|traveler|travelers|passenger|passengers|people|person|pax)\b/i);
+    if (!travelerMatch) return '';
+    const count = Number(travelerMatch[1]);
+    return `${count} ${count === 1 ? 'traveler' : 'travelers'}`;
+  }
+
+  function parseCabin(normalized) {
+    if (/\bfirst(?:\s+class)?\b/i.test(normalized)) return 'First class';
+    if (/\bbusiness(?:\s+class)?\b/i.test(normalized)) return 'Business';
+    if (/\bpremium\s+economy\b/i.test(normalized)) return 'Premium economy';
+    if (/\beconomy\b/i.test(normalized)) return 'Economy';
+    return '';
+  }
+
+  function parseTiming(normalized) {
+    const timingMatch = normalized.match(/\b(early morning|morning|afternoon|evening|late night|night|red[-\s]?eye|anytime)\b/i);
+    if (!timingMatch) return '';
+    return timingMatch[1].replace(/[-\s]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+  }
+
+  function parseStops(normalized) {
+    if (/\b(nonstop|non-stop|direct)\b/i.test(normalized)) return 'Nonstop';
+    const stopMatch = normalized.match(/\b(?:max(?:imum)?\s+|up to\s+|no more than\s+)?(\d+)\s*(?:stop|stops)\b/i);
+    if (!stopMatch) return '';
+    const count = Number(stopMatch[1]);
+    return `${count} ${count === 1 ? 'stop' : 'stops'}`;
+  }
+
+  function parseBaggage(normalized) {
+    if (/\b(carry[-\s]?on only|carryon only)\b/i.test(normalized)) return 'Carry-on only';
+    if (/\b(no bags?|no baggage|without bags?)\b/i.test(normalized)) return 'No bags';
+    const checkedMatch = normalized.match(/\b(\d+)\s*(?:checked\s*)?(?:bag|bags|baggage|suitcase|suitcases)\b/i);
+    if (checkedMatch) {
+      const count = Number(checkedMatch[1]);
+      return `${count} checked ${count === 1 ? 'bag' : 'bags'}`;
+    }
+    if (/\bchecked\s+(?:bag|bags|baggage)\b/i.test(normalized)) return '1 checked bag';
+    if (/\bcarry[-\s]?on\b/i.test(normalized)) return 'Carry-on';
+    return '';
   }
 
   function parseTripRequest(text) {
     const normalized = text.trim();
-    const fromMatch = normalized.match(/\b(?:from|leaving from|departing from|origin(?:ating)? in)\s+([A-Za-z ]+?)(?:\s+to\b|\s+going\b|\s+for\b|,|\.|$)/i);
-    const toMatch = normalized.match(/\b(?:to|going to|arriving in)\s+([A-Za-z ]+?)(?:,|\s\d|\sstarting|\swith|\sfor|$)/i);
-    const routeMatch = normalized.match(/\b([A-Za-z ]+?)\s+to\s+([A-Za-z ]+?)(?:,|\s\d|\sstarting|\swith|\sfor|$)/i);
+    const monthWords = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+    const cityBoundary = `(?:\\s+(?:${monthWords}|\\d{1,2}[/-]\\d{1,2}|on|for\\s+\\d|with|under|around|about|budget|departing|leaving|returning|morning|afternoon|evening|night|red[-\\s]?eye|nonstop|non-stop|direct|economy|business|first|premium)|,|\\.|$)`;
+    const fromMatch = normalized.match(new RegExp(`\\b(?:from|leaving from|departing from|origin(?:ating)? in)\\s+([A-Za-z][A-Za-z .'-]*?)\\s+(?:to|going to|arriving in)\\s+([A-Za-z][A-Za-z .'-]*?)${cityBoundary}`, 'i'));
+    const toOnlyMatch = normalized.match(new RegExp(`\\b(?:to|going to|arriving in)\\s+([A-Za-z][A-Za-z .'-]*?)${cityBoundary}`, 'i'));
+    const routeMatch = normalized.match(new RegExp(`\\b([A-Za-z][A-Za-z .'-]*?)\\s+to\\s+([A-Za-z][A-Za-z .'-]*?)${cityBoundary}`, 'i'));
+    const standaloneRouteMatch = /\b(?:from|leaving from|departing from|going to|arriving in)\b/i.test(normalized) ? null : routeMatch;
 
-    const nextFrom = normalizeCity(fromMatch?.[1] || routeMatch?.[1] || '');
-    const nextTo = normalizeCity(toMatch?.[1] || routeMatch?.[2] || '');
+    const nextFrom = titleCaseCity(fromMatch?.[1] || standaloneRouteMatch?.[1] || '');
+    const nextTo = titleCaseCity(fromMatch?.[2] || toOnlyMatch?.[1] || standaloneRouteMatch?.[2] || '');
+    const nextDates = parseDates(normalized);
+    const nextTravelers = parseTravelers(normalized);
+    const nextCabin = parseCabin(normalized);
     const budgetMatch = normalized.match(/\$[\d,]+(?:\.\d+)?/);
-    const budgetWordsMatch = normalized.match(/\bbudget(?:\s+of|\s+is|\s+under|\s+around|\s+about)?\s+\$?([\d,]+(?:\.\d+)?)\b/i);
+    const budgetWordsMatch = normalized.match(/\b(?:budget(?:\s+of|\s+is)?|under|around|about|max(?:imum)?|up to)\s+\$?([\d,]+(?:\.\d+)?)\b/i);
+    const nextBudget = (budgetMatch?.[0] || (budgetWordsMatch?.[1] ? `$${budgetWordsMatch[1]}` : '')).replace(/[,.]$/, '');
+    const nextTiming = parseTiming(normalized);
+    const nextStops = parseStops(normalized);
+    const nextBaggage = parseBaggage(normalized);
 
     if (nextFrom) setFrom(nextFrom);
     if (nextTo) setTo(nextTo);
-    if (budgetMatch) {
-      const budget = budgetMatch[0];
-      setResultsView(true);
-      // keep the search summary aligned with the chat request
-    } else if (budgetWordsMatch?.[1]) {
-      setResultsView(true);
-    }
+    if (nextDates) setDates(nextDates);
+    if (nextTravelers) setTravelers(nextTravelers);
+    if (nextCabin) setCabin(nextCabin);
+    if (nextBudget) setBudget(nextBudget);
+    if (nextTiming) setTiming(nextTiming);
+    if (nextStops) setStops(nextStops);
+    if (nextBaggage) setBaggage(nextBaggage);
 
     return {
       from: nextFrom,
       to: nextTo,
-      hasTripDetails: Boolean(nextFrom || nextTo || budgetMatch || budgetWordsMatch?.[1]),
+      dates: nextDates,
+      travelers: nextTravelers,
+      cabin: nextCabin,
+      budget: nextBudget,
+      timing: nextTiming,
+      stops: nextStops,
+      baggage: nextBaggage,
+      hasTripDetails: Boolean(nextFrom || nextTo || nextDates || nextTravelers || nextCabin || nextBudget || nextTiming || nextStops || nextBaggage),
     };
   }
 
   function respond(input) {
     const lower = input.toLowerCase();
     if (lower.includes('car')) return 'I can help with cars. Switch to the Cars tab and I will pull live car inventory from the backend.';
-    if (lower.includes('flight')) return 'Tell me the origin and destination cities and I will look for flight options.';
+    if (lower.includes('flight')) return 'I updated the search fields I found. Add any missing route, dates, travelers, budget, timing, stops, or baggage details.';
     if (lower.includes('package')) return 'Packages are available. I can combine travel types and keep the search focused on value.';
     return 'Try asking for a flight from one city to another, or switch to cars for rental options.';
   }
@@ -158,7 +252,13 @@ function App() {
   }
 
   function handleApproval(answer) {
-    setFlowStep(answer === 'yes' ? 'complete' : 'review');
+    setFlowStep(answer === 'yes' ? 'card' : 'review');
+    setResultsView(true);
+  }
+
+  function submitCardDetails(e) {
+    e.preventDefault();
+    setFlowStep('details');
     setResultsView(true);
   }
 
@@ -294,6 +394,37 @@ function App() {
             <button className="search-button" onClick={search}>Search</button>
           </div>
 
+          <div className="preference-grid">
+            <label className="field">
+              <span>Budget</span>
+              <div className="field-input">
+                <span className="field-icon" aria-hidden="true">$</span>
+                <input value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Any budget" />
+              </div>
+            </label>
+            <label className="field">
+              <span>Timing</span>
+              <div className="field-input">
+                <span className="field-icon" aria-hidden="true">◷</span>
+                <input value={timing} onChange={(e) => setTiming(e.target.value)} placeholder="Morning, evening..." />
+              </div>
+            </label>
+            <label className="field">
+              <span>Stops</span>
+              <div className="field-input">
+                <span className="field-icon" aria-hidden="true">↦</span>
+                <input value={stops} onChange={(e) => setStops(e.target.value)} placeholder="Nonstop, 1 stop..." />
+              </div>
+            </label>
+            <label className="field">
+              <span>Baggage</span>
+              <div className="field-input">
+                <span className="field-icon" aria-hidden="true">▣</span>
+                <input value={baggage} onChange={(e) => setBaggage(e.target.value)} placeholder="Carry-on, checked bags..." />
+              </div>
+            </label>
+          </div>
+
           <label className="bundle-row">
             <input type="checkbox" checked={bundle} onChange={(e) => setBundle(e.target.checked)} />
             <span>Add a stay to bundle & save</span>
@@ -333,12 +464,54 @@ function App() {
                 <button className="primary-button" type="button" onClick={resetToBrowse}>Back to results</button>
               </div>
             ) : null}
+            {flowStep === 'card' ? (
+              <form className="flow-page flow-page-card" onSubmit={submitCardDetails}>
+                <div className="flow-banner">Card details</div>
+                <h2>Name on card</h2>
+                <label className="field card-name-field">
+                  <span>Name on card</span>
+                  <div className="field-input">
+                    <span className="field-icon" aria-hidden="true">▣</span>
+                    <input value={nameOnCard} onChange={(e) => setNameOnCard(e.target.value)} required />
+                  </div>
+                </label>
+                <div className="flow-actions">
+                  <button className="primary-button" type="submit">Submit</button>
+                  <button className="secondary-button" type="button" onClick={resetToBrowse}>Cancel</button>
+                </div>
+              </form>
+            ) : null}
+            {flowStep === 'details' ? (
+              <div className="flow-page flow-page-details">
+                <div className="flow-banner">Booking details</div>
+                <h2>Booking details</h2>
+                <div className="booking-details-grid">
+                  <div>
+                    <span>Traveler</span>
+                    <strong>{nameOnCard}</strong>
+                  </div>
+                  <div>
+                    <span>Route</span>
+                    <strong>{from} to {to || 'Paris (and vicinity)'}</strong>
+                  </div>
+                  <div>
+                    <span>Dates</span>
+                    <strong>{dates}</strong>
+                  </div>
+                  <div>
+                    <span>Preferences</span>
+                    <strong>{[travelers, cabin, budget, timing, stops, baggage].filter(Boolean).join(' · ')}</strong>
+                  </div>
+                </div>
+                <button className="primary-button" type="button" onClick={() => setFlowStep('complete')}>Confirm booking</button>
+              </div>
+            ) : null}
             {flowStep === 'browse' ? (
             <>
             <div className="results-header">
               <div>
                 <h2>Departing flights</h2>
-                <p>{loading ? 'Loading live results...' : 'Final prices and fees are confirmed before you pay.'}</p>
+                <p>{loading ? 'Loading live results...' : searchSummary}</p>
               </div>
               <button className="ghost-button sort-button" type="button">Sort by recommended</button>
             </div>
@@ -354,8 +527,9 @@ function App() {
                 </div>
                 <div className="filter-group">
                   <div className="filter-title">Stops</div>
-                  <label><input type="checkbox" /> 1 Stop (83)</label>
-                  <label><input type="checkbox" /> 2+ Stops (34)</label>
+                  <label><input type="checkbox" checked={stops === 'Nonstop'} onChange={() => setStops(stops === 'Nonstop' ? '' : 'Nonstop')} /> Nonstop</label>
+                  <label><input type="checkbox" checked={stops === '1 stop'} onChange={() => setStops(stops === '1 stop' ? '' : '1 stop')} /> 1 Stop (83)</label>
+                  <label><input type="checkbox" checked={stops === '2 stops'} onChange={() => setStops(stops === '2 stops' ? '' : '2 stops')} /> 2+ Stops (34)</label>
                 </div>
                 <div className="filter-group">
                   <div className="filter-title">Airlines</div>
@@ -397,8 +571,8 @@ function App() {
                         <div className="flight-airline">{item.airline || 'United'}</div>
                       </div>
                       <div className="flight-info">
-                        <strong>{index === 0 ? '12h 35m · 1 stop' : index === 1 ? '11h 34m · 1 stop' : '12h 45m · 1 stop'}</strong>
-                        <span>{index === 0 ? '1h 21m in IAD' : index === 1 ? '45m in DTW' : '1h 46m in IAD'}</span>
+                        <strong>{index === 0 ? `12h 35m · ${stops || '1 stop'}` : index === 1 ? `11h 34m · ${stops || '1 stop'}` : `12h 45m · ${stops || '1 stop'}`}</strong>
+                        <span>{baggage || (index === 0 ? '1h 21m in IAD' : index === 1 ? '45m in DTW' : '1h 46m in IAD')}</span>
                       </div>
                       <div className="flight-price">
                         <strong>${item.price}</strong>
@@ -448,7 +622,7 @@ function App() {
             ))}
           </div>
           <form className="chat-form" onSubmit={submitChat}>
-            <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Try: Find me a flight from Dallas to Miami" />
+            <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Try: Flight from Dallas to Miami Aug 12 to Aug 19 for 2 travelers under $900, nonstop, carry-on" />
             <button type="submit">Send</button>
           </form>
         </aside>
